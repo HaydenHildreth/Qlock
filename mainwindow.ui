@@ -96,6 +96,7 @@
      <addaction name="actionTurn_off_seconds"/>
      <addaction name="actionLowercase_AM_PM"/>
      <addaction name="actionTurn_on_date"/>
+     <addaction name="actionFullscreen"/>
      <addaction name="separator"/>
      <addaction name="actionReset_settings"/>
     </widget>
@@ -166,6 +167,14 @@
    </property>
    <property name="text">
     <string>Turn on date</string>
+   </property>
+  </action>
+  <action name="actionFullscreen">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Fullscreen</string>
    </property>
   </action>
   <action name="actionReset_settings">

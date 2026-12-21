@@ -38,6 +38,8 @@ private slots:
 
     void on_actionTurn_on_date_toggled(bool checked);
 
+    void on_actionFullscreen_toggled(bool checked);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -47,5 +49,9 @@ private:
     bool turnLowercaseOn = false;
     QFont defaultFont;
     bool turnDateOn = false;
+    bool fullscreenOn = false;
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
 };
 #endif // MAINWINDOW_H

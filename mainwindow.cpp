@@ -9,6 +9,7 @@
 #include <QDate>
 #include <QFontInfo>
 #include <QLocale>
+#include <QKeyEvent>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -140,6 +141,9 @@ void MainWindow::loadSettings()
 
     // Load if user wants to show date or not
     ui->actionTurn_on_date->setChecked(settings.value("turnDateOn", false).toBool());
+
+    // Load if user has fullscreen enabled or not
+    ui->actionFullscreen->setChecked(settings.value("fullscreenOn", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -190,8 +194,9 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->centralwidget->setStyleSheet("");
     ui->actionChange_Time_Format->setChecked(false);
     ui->actionTurn_off_seconds->setChecked(false);
-    ui->actionTurn_off_seconds->setChecked(false);
+    ui->actionTurn_on_date->setChecked(false);
     ui->actionLowercase_AM_PM->setChecked(false);
+    ui->actionFullscreen->setChecked(false);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
@@ -207,3 +212,27 @@ void MainWindow::on_actionTurn_on_date_toggled(bool checked)
     QSettings("Qlock", "Qlock").setValue("turnDateOn", checked);
 }
 
+
+void MainWindow::on_actionFullscreen_toggled(bool checked)
+{
+    // Turn on fullscreen
+    if (checked)
+    {
+        showFullScreen();
+    }
+    else {
+        showNormal();
+    }
+
+    // Save settings to QSettings
+    QSettings("Qlock", "Qlock").setValue("fullscreenOn", checked);
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event)
+{
+    if (event->key() == Qt::Key_Escape && isFullScreen()) {
+        ui->actionFullscreen->setChecked(false);
+    } else {
+        QMainWindow::keyPressEvent(event);
+    }
+}
