@@ -105,3 +105,9 @@ void MainWindow::loadSettings()
     // Load user settings for Time Format
     ui->actionChange_Time_Format->setChecked(settings.value("use24HourFormat", false).toBool());
 }
+void MainWindow::on_actionExit_triggered()
+{
+    // Close window
+    this->close();
+}
+

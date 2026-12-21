@@ -26,6 +26,8 @@ private slots:
 
     void on_actionChange_Time_Format_toggled(bool arg1);
 
+    void on_actionExit_triggered();
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
