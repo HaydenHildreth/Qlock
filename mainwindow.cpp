@@ -30,7 +30,13 @@ void MainWindow::updateTime()
     // 24 hour = HH:mm:ss
     // ui->timeLabel->setText(QTime::currentTime().toString("h:mm:ss AP"));
 
-    QString format = use24HourFormat ? "HH:mm:ss" : "h:mm:ss AP";
+    QString format = use24HourFormat ? "HH:mm" : "h:mm";
+    if (!turnOffSeconds) {
+        format += ":ss";
+    }
+    if (!use24HourFormat) {
+        format += " AP";
+    }
     ui->timeLabel->setText(QTime::currentTime().toString(format));
 }
 
@@ -105,13 +111,16 @@ void MainWindow::loadSettings()
 
     // Load user settings for Time Format
     ui->actionChange_Time_Format->setChecked(settings.value("use24HourFormat", false).toBool());
+
+    // Load if user wants seconds or not
+    ui->actionTurn_off_seconds->setChecked(settings.value("turnOffSeconds", false).toBool());
 }
+
 void MainWindow::on_actionExit_triggered()
 {
     // Close window
     this->close();
 }
-
 
 void MainWindow::on_actionAbout_triggered()
 {
@@ -119,3 +128,13 @@ void MainWindow::on_actionAbout_triggered()
                         tr("<h3>Qlock v0.0.1</h3>"
                         "<p>Customizable clock for any OS built with QT.</p>"));
 }
+
+void MainWindow::on_actionTurn_off_seconds_toggled(bool checked)
+{
+    // Switch time format
+    turnOffSeconds = checked;
+    updateTime(); // Refresh to new format
+    // Save user's time format setting
+    QSettings("Qlock", "Qlock").setValue("turnOffSeconds", checked);
+}
+

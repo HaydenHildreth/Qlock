@@ -24,16 +24,19 @@ private slots:
 
     void on_actionChange_Background_Color_triggered();
 
-    void on_actionChange_Time_Format_toggled(bool arg1);
+    void on_actionChange_Time_Format_toggled(bool checked);
 
     void on_actionExit_triggered();
 
     void on_actionAbout_triggered();
+
+    void on_actionTurn_off_seconds_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;
     void updateTime();
     bool use24HourFormat = false;
     void loadSettings();
+    bool turnOffSeconds = false;
 };
 #endif // MAINWINDOW_H

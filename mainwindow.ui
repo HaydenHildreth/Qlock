@@ -93,6 +93,8 @@
      <addaction name="actionChange_Background_Color"/>
      <addaction name="actionChange_Language"/>
      <addaction name="actionChange_Time_Format"/>
+     <addaction name="actionTurn_off_seconds"/>
+     <addaction name="actionReset_settings"/>
     </widget>
     <addaction name="actionAbout"/>
     <addaction name="menuSettings"/>
@@ -137,6 +139,19 @@
    </property>
    <property name="text">
     <string>Use 24-hour time</string>
+   </property>
+  </action>
+  <action name="actionTurn_off_seconds">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Turn off seconds</string>
+   </property>
+  </action>
+  <action name="actionReset_settings">
+   <property name="text">
+    <string>Reset settings</string>
    </property>
   </action>
  </widget>
