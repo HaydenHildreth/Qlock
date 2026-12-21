@@ -12,6 +12,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    defaultFont = ui->timeLabel->font();
     loadSettings();
     QTimer *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &MainWindow::updateTime);
@@ -155,5 +156,28 @@ void MainWindow::on_actionLowercase_AM_PM_toggled(bool checked)
     updateTime(); // Refresh to new format
     // Save user's time format setting
     QSettings("Qlock", "Qlock").setValue("turnLowercaseOn", checked);
+}
+
+
+void MainWindow::on_actionReset_settings_triggered()
+{
+    // Clear saved settings to restore original/default values to all settings across app
+    auto answer = QMessageBox::question(this, tr("Reset to Defaults"),
+                                        tr("Reset all settings?"));
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+
+    // Reset all options
+    ui->timeLabel->setFont(defaultFont);
+    ui->timeLabel->setStyleSheet("");
+    ui->centralwidget->setStyleSheet("");
+    ui->actionChange_Time_Format->setChecked(false);
+    ui->actionTurn_off_seconds->setChecked(false);
+    ui->actionTurn_off_seconds->setChecked(false);
+    ui->actionLowercase_AM_PM->setChecked(false);
+    // setLanguage(QLocale::system().name());
+
+    QSettings("Qlock", "Qlock").clear();
 }
 

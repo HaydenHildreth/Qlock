@@ -34,6 +34,8 @@ private slots:
 
     void on_actionLowercase_AM_PM_toggled(bool checked);
 
+    void on_actionReset_settings_triggered();
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -41,5 +43,6 @@ private:
     void loadSettings();
     bool turnOffSeconds = false;
     bool turnLowercaseOn = false;
+    QFont defaultFont;
 };
 #endif // MAINWINDOW_H
