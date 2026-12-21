@@ -6,6 +6,9 @@
 #include <QColorDialog>
 #include <QSettings>
 #include <QMessageBox>
+#include <QDate>
+#include <QFontInfo>
+#include <QLocale>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -44,7 +47,17 @@ void MainWindow::updateTime()
             format += " AP";
         }
     }
-    ui->timeLabel->setText(QTime::currentTime().toString(format));
+    QString time = QTime::currentTime().toString(format);
+    if (turnDateOn) {
+        QString date = QLocale().toString(QDate::currentDate(), "dddd, MMMM d");
+        int dateSize = QFontInfo(ui->timeLabel->font()).pointSize() / 3;
+
+        ui->timeLabel->setText(QString("%1<br><span style='font-size:%2pt;'>%3</span>")
+                                   .arg(time).arg(dateSize).arg(date));
+    }
+    else {
+        ui->timeLabel->setText(QTime::currentTime().toString(format));
+    }
 }
 
 void MainWindow::on_actionChange_Font_triggered()
@@ -124,6 +137,9 @@ void MainWindow::loadSettings()
 
     // Load if user wants uppercase or lowercase AM/PM
     ui->actionLowercase_AM_PM->setChecked(settings.value("turnLowercaseOn", false).toBool());
+
+    // Load if user wants to show date or not
+    ui->actionTurn_on_date->setChecked(settings.value("turnDateOn", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -179,5 +195,15 @@ void MainWindow::on_actionReset_settings_triggered()
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
+}
+
+
+void MainWindow::on_actionTurn_on_date_toggled(bool checked)
+{
+    // Switch date format
+    turnDateOn = checked;
+    updateTime(); // Refresh to new format
+    // Save user's time format setting
+    QSettings("Qlock", "Qlock").setValue("turnDateOn", checked);
 }
 

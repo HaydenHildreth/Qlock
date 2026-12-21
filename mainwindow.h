@@ -36,6 +36,8 @@ private slots:
 
     void on_actionReset_settings_triggered();
 
+    void on_actionTurn_on_date_toggled(bool checked);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -44,5 +46,6 @@ private:
     bool turnOffSeconds = false;
     bool turnLowercaseOn = false;
     QFont defaultFont;
+    bool turnDateOn = false;
 };
 #endif // MAINWINDOW_H

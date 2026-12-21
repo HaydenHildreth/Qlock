@@ -95,6 +95,7 @@
      <addaction name="actionChange_Time_Format"/>
      <addaction name="actionTurn_off_seconds"/>
      <addaction name="actionLowercase_AM_PM"/>
+     <addaction name="actionTurn_on_date"/>
      <addaction name="separator"/>
      <addaction name="actionReset_settings"/>
     </widget>
@@ -157,6 +158,14 @@
    </property>
    <property name="text">
     <string>Lowercase AM/PM</string>
+   </property>
+  </action>
+  <action name="actionTurn_on_date">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Turn on date</string>
    </property>
   </action>
   <action name="actionReset_settings">
