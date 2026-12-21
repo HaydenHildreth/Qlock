@@ -35,7 +35,13 @@ void MainWindow::updateTime()
         format += ":ss";
     }
     if (!use24HourFormat) {
-        format += " AP";
+        if(turnLowercaseOn) {
+            format += " ap";
+        }
+        else
+        {
+            format += " AP";
+        }
     }
     ui->timeLabel->setText(QTime::currentTime().toString(format));
 }
@@ -114,6 +120,9 @@ void MainWindow::loadSettings()
 
     // Load if user wants seconds or not
     ui->actionTurn_off_seconds->setChecked(settings.value("turnOffSeconds", false).toBool());
+
+    // Load if user wants uppercase or lowercase AM/PM
+    ui->actionLowercase_AM_PM->setChecked(settings.value("turnLowercaseOn", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -131,10 +140,20 @@ void MainWindow::on_actionAbout_triggered()
 
 void MainWindow::on_actionTurn_off_seconds_toggled(bool checked)
 {
-    // Switch time format
+    // Switch seconds format
     turnOffSeconds = checked;
     updateTime(); // Refresh to new format
     // Save user's time format setting
     QSettings("Qlock", "Qlock").setValue("turnOffSeconds", checked);
+}
+
+
+void MainWindow::on_actionLowercase_AM_PM_toggled(bool checked)
+{
+    // Switch time format
+    turnLowercaseOn = checked;
+    updateTime(); // Refresh to new format
+    // Save user's time format setting
+    QSettings("Qlock", "Qlock").setValue("turnLowercaseOn", checked);
 }
 

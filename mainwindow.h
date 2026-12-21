@@ -32,11 +32,14 @@ private slots:
 
     void on_actionTurn_off_seconds_toggled(bool checked);
 
+    void on_actionLowercase_AM_PM_toggled(bool checked);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
     bool use24HourFormat = false;
     void loadSettings();
     bool turnOffSeconds = false;
+    bool turnLowercaseOn = false;
 };
 #endif // MAINWINDOW_H
