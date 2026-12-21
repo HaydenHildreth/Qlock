@@ -94,8 +94,9 @@
      <addaction name="actionChange_Language"/>
      <addaction name="actionChange_Time_Format"/>
      <addaction name="actionTurn_off_seconds"/>
-     <addaction name="actionReset_settings"/>
      <addaction name="actionLowercase_AM_PM"/>
+     <addaction name="separator"/>
+     <addaction name="actionReset_settings"/>
     </widget>
     <addaction name="actionAbout"/>
     <addaction name="menuSettings"/>
@@ -150,17 +151,17 @@
     <string>Turn off seconds</string>
    </property>
   </action>
-  <action name="actionReset_settings">
-   <property name="text">
-    <string>Reset settings</string>
-   </property>
-  </action>
   <action name="actionLowercase_AM_PM">
    <property name="checkable">
     <bool>true</bool>
    </property>
    <property name="text">
     <string>Lowercase AM/PM</string>
+   </property>
+  </action>
+  <action name="actionReset_settings">
+   <property name="text">
+    <string>Reset settings</string>
    </property>
   </action>
  </widget>
