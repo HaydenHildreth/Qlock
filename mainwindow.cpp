@@ -116,6 +116,6 @@ void MainWindow::on_actionExit_triggered()
 void MainWindow::on_actionAbout_triggered()
 {
     QMessageBox::about(this, tr("About Qlock"),
-                        tr("<h3>Qlock v0.1</h3>"
+                        tr("<h3>Qlock v0.0.1</h3>"
                         "<p>Customizable clock for any OS built with QT.</p>"));
 }
