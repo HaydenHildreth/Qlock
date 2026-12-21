@@ -5,6 +5,7 @@
 #include <QFontDialog>
 #include <QColorDialog>
 #include <QSettings>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -111,3 +112,10 @@ void MainWindow::on_actionExit_triggered()
     this->close();
 }
 
+
+void MainWindow::on_actionAbout_triggered()
+{
+    QMessageBox::about(this, tr("About Qlock"),
+                        tr("<h3>Qlock v0.1</h3>"
+                        "<p>Customizable clock for any OS built with QT.</p>"));
+}
