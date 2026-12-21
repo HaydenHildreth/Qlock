@@ -176,6 +176,9 @@
    <property name="text">
     <string>Fullscreen</string>
    </property>
+   <property name="shortcut">
+    <string>F11</string>
+   </property>
   </action>
   <action name="actionReset_settings">
    <property name="text">
