@@ -1,0 +1,35 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class MainWindow;
+}
+QT_END_NAMESPACE
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override;
+
+private slots:
+    void on_actionChange_Font_triggered();
+
+    void on_actionChange_Text_Color_triggered();
+
+    void on_actionChange_Background_Color_triggered();
+
+    void on_actionChange_Time_Format_toggled(bool arg1);
+
+private:
+    Ui::MainWindow *ui;
+    void updateTime();
+    bool use24HourFormat = false;
+    void loadSettings();
+};
+#endif // MAINWINDOW_H

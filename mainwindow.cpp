@@ -1,0 +1,107 @@
+#include "mainwindow.h"
+#include "./ui_mainwindow.h"
+#include <QTime>
+#include <QTimer>
+#include <QFontDialog>
+#include <QColorDialog>
+#include <QSettings>
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    loadSettings();
+    QTimer *timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &MainWindow::updateTime);
+    timer->start(1000); // 1 second
+    updateTime();
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
+
+void MainWindow::updateTime()
+{
+    // 12 hour = h:mm:ss
+    // 24 hour = HH:mm:ss
+    // ui->timeLabel->setText(QTime::currentTime().toString("h:mm:ss AP"));
+
+    QString format = use24HourFormat ? "HH:mm:ss" : "h:mm:ss AP";
+    ui->timeLabel->setText(QTime::currentTime().toString(format));
+}
+
+void MainWindow::on_actionChange_Font_triggered()
+{
+    // Change font
+    bool ok;
+    QFont font = QFontDialog::getFont(&ok, ui->timeLabel->font(), this);
+    if (ok) {
+        ui->timeLabel->setFont(font);
+        // Save user font settings
+        QSettings("Qlock", "Qlock").setValue("font", font.toString());
+    }
+}
+
+
+void MainWindow::on_actionChange_Text_Color_triggered()
+{
+    // Change font color
+    QColor color = QColorDialog::getColor(Qt::black, this);
+    if (color.isValid()) {
+        ui->timeLabel->setStyleSheet("color: " + color.name() + ";");
+        // Save user text color setting
+        QSettings("Qlock", "Qlock").setValue("textColor", color.name());
+    }
+}
+
+
+void MainWindow::on_actionChange_Background_Color_triggered()
+{
+    // Change background
+    QColor color = QColorDialog::getColor(Qt::white, this);
+    if (color.isValid()) {
+        ui->centralwidget->setStyleSheet("#centralwidget { background-color: " + color.name() + "; }");
+        // Save user background color setting
+        QSettings("Qlock", "Qlock").setValue("bgColor", color.name());
+    }
+}
+
+
+void MainWindow::on_actionChange_Time_Format_toggled(bool checked)
+{
+    // Switch time format
+    use24HourFormat = checked;
+    updateTime(); // Refresh to new format
+    // Save user's time format setting
+    QSettings("Qlock", "Qlock").setValue("use24HourFormat", checked);
+}
+
+void MainWindow::loadSettings()
+{
+    QSettings settings("Qlock", "Qlock");
+
+    // Load font settings
+    if (settings.contains("font"))
+    {
+        QFont font;
+        font.fromString(settings.value("font").toString());
+        ui->timeLabel->setFont(font);
+    }
+
+    // Load font color settings
+    if (settings.contains("textColor")) {
+        ui->timeLabel->setStyleSheet("color: " + settings.value("textColor").toString() + ";");
+    }
+
+
+    if (settings.contains("bgColor")) {
+        ui->centralwidget->setStyleSheet("#centralwidget { background-color: "
+                                         + settings.value("bgColor").toString() + "; }");
+    }
+
+    // Load user settings for Time Format
+    ui->actionChange_Time_Format->setChecked(settings.value("use24HourFormat", false).toBool());
+}
