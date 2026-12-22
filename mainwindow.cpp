@@ -35,6 +35,11 @@ MainWindow::~MainWindow()
 
 void MainWindow::updateTime()
 {
+    // Function: updateTime()
+    // Parameters: None
+    // Purpose: Refreshes the user screen based upon which options they have enabled/disabled
+    // Author: Hayden Hildreth
+
     // Does not allow user to enable/disable options which do not apply to them
     // eg if user is not showing date, this will not allow them to turn on the
     // short-hand date option, same for 24 hour time and upper/lower AM/PM...
@@ -72,6 +77,11 @@ void MainWindow::updateTime()
 
 void MainWindow::on_actionChange_Font_triggered()
 {
+    // Function: on_actionChange_font_triggered()
+    // Parameters: None
+    // Purpose: Handles when the user selects the "Change font" option under Settings section
+    // Author: Hayden Hildreth
+
     // Change font
     bool ok;
     QFont oldFont = ui->timeLabel->font();
@@ -92,6 +102,11 @@ void MainWindow::on_actionChange_Font_triggered()
 
 void MainWindow::on_actionChange_Text_Color_triggered()
 {
+    // Function: on_actionChange_Text_Color_triggered()
+    // Parameters: None
+    // Purpose: Handles when the user selects the "Change text color" option under Settings section
+    // Author: Hayden Hildreth
+
     // Change font color
     QColor color = QColorDialog::getColor(Qt::black, this);
     if (color.isValid()) {
@@ -104,6 +119,11 @@ void MainWindow::on_actionChange_Text_Color_triggered()
 
 void MainWindow::on_actionChange_Background_Color_triggered()
 {
+    // Function: on_actionChange_Background_Color_triggered()
+    // Parameters: None
+    // Purpose: Handles when the user selects the "Change background color" option under Settings section
+    // Author: Hayden Hildreth
+
     // Change background
     QColor color = QColorDialog::getColor(Qt::white, this);
     if (color.isValid()) {
@@ -116,6 +136,11 @@ void MainWindow::on_actionChange_Background_Color_triggered()
 
 void MainWindow::on_actionChange_Time_Format_toggled(bool checked)
 {
+    // Function: on_actionChange_Time_Format_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Handles when the user selects the "Use 24-hour time" option under Settings section
+    // Author: Hayden Hildreth
+
     // Switch time format
     use24HourFormat = checked;
     updateTime(); // Refresh to new format
@@ -125,6 +150,11 @@ void MainWindow::on_actionChange_Time_Format_toggled(bool checked)
 
 void MainWindow::loadSettings()
 {
+    // Function: loadSettings()
+    // Parameters: None
+    // Purpose: Loads user settings via QSettings
+    // Author: Hayden Hildreth
+
     QSettings settings("Qlock", "Qlock");
 
     // Load font settings
@@ -171,12 +201,22 @@ void MainWindow::loadSettings()
 
 void MainWindow::on_actionExit_triggered()
 {
+    // Function: on_actionExit_triggered()
+    // Parameters: None
+    // Purpose: Closes the program window when user uses the File > Exit button
+    // Author: Hayden Hildreth
+
     // Close window
     this->close();
 }
 
 void MainWindow::on_actionAbout_triggered()
 {
+    // Function: on_actionAbout_triggered()
+    // Parameters: None
+    // Purpose: Displays a message about software for user, using QMessageBox
+    // Author: Hayden Hildreth
+
     QMessageBox::about(this, tr("About Qlock"),
                         tr("<h3>Qlock v0.0.2</h3>"
                         "<p>Customizable clock for any OS built with QT.</p>"));
@@ -184,6 +224,11 @@ void MainWindow::on_actionAbout_triggered()
 
 void MainWindow::on_actionTurn_off_seconds_toggled(bool checked)
 {
+    // Function: on_actionTurn_off_seconds_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Adds or removes the seconds from the time based upon users selection
+    // Author: Hayden Hildreth
+
     // Switch seconds format
     showSeconds = checked;
     updateTime(); // Refresh to new format
@@ -194,6 +239,11 @@ void MainWindow::on_actionTurn_off_seconds_toggled(bool checked)
 
 void MainWindow::on_actionLowercase_AM_PM_toggled(bool checked)
 {
+    // Function: on_actionLowercase_AM_PM_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Changes the case of the users AM/PM signifier
+    // Author: Hayden Hildreth
+
     // Switch time format
     turnLowercaseOn = checked;
     updateTime(); // Refresh to new format
@@ -204,6 +254,11 @@ void MainWindow::on_actionLowercase_AM_PM_toggled(bool checked)
 
 void MainWindow::on_actionReset_settings_triggered()
 {
+    // Function: on_actionReset_settings_triggered()
+    // Parameters: None
+    // Purpose: Resets the user's saved settings to the defaults
+    // Author: Hayden Hildreth
+
     // Clear saved settings to restore original/default values to all settings across app
     auto answer = QMessageBox::question(this, tr("Reset to Defaults"),
                                         tr("Reset all settings?"));
@@ -230,6 +285,11 @@ void MainWindow::on_actionReset_settings_triggered()
 
 void MainWindow::on_actionTurn_on_date_toggled(bool checked)
 {
+    // Function: on_actionTurn_on_date_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Controls if the date is displayed below the time or not
+    // Author: Hayden Hildreth
+
     // Switch date format
     turnDateOn = checked;
     updateTime(); // Refresh to new format
@@ -240,6 +300,11 @@ void MainWindow::on_actionTurn_on_date_toggled(bool checked)
 
 void MainWindow::on_actionFullscreen_toggled(bool checked)
 {
+    // Function: on_actionFullscreen_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Makes the program window fullscreen. F11 is the shortcut for this. F11 or Esc to exit Fullscreen mode
+    // Author: Hayden Hildreth
+
     // Turn on fullscreen
     if (checked)
     {
@@ -255,6 +320,11 @@ void MainWindow::on_actionFullscreen_toggled(bool checked)
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
 {
+    // Function: keyPressEvent()
+    // Parameters: *event (Pointer for QKeyEvent)
+    // Purpose: Listens for Esc keybind event
+    // Author: Hayden Hildreth
+
     if (event->key() == Qt::Key_Escape && isFullScreen()) {
         ui->actionFullscreen->setChecked(false);
     } else {
@@ -264,6 +334,11 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 void MainWindow::on_actionShort_hand_date_toggled(bool checked)
 {
+    // Function: on_actionShort_hand_date_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Controls the date format via user's selection
+    // Author: Hayden Hildreth
+
     // Switch date format
     shortDateOn = checked;
     updateTime(); // Refresh to new format
@@ -273,6 +348,11 @@ void MainWindow::on_actionShort_hand_date_toggled(bool checked)
 
 void MainWindow::on_actionAutoscale_text_toggled(bool checked)
 {
+    // Function: on_actionAutoscale_text_toggled()
+    // Parameters: checked (boolean)
+    // Purpose: Controls whether the clock's text auto scales to window size or not
+    // Author: Hayden Hildreth
+
     // Turn on autoscaling text feature
     autoScale = checked;
 
@@ -290,6 +370,11 @@ void MainWindow::on_actionAutoscale_text_toggled(bool checked)
 
 void MainWindow::fitText(const QString &sample, const QString &date)
 {
+    // Function: fitText()
+    // Parameters: &sample (constant QString reference), &date (constant QString reference)
+    // Purpose: Handles logic to resize the text to the screen based upon window size
+    // Author: Hayden Hildreth
+
     QFont font = ui->timeLabel->font();
     font.setPointSizeF(100);                 // measure at a known size
     QFontMetricsF fm(font);
@@ -310,6 +395,11 @@ void MainWindow::fitText(const QString &sample, const QString &date)
 
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
+    // Function: resizeEvent()
+    // Parameters: *event (Pointer to QResizeEvent object)
+    // Purpose: Resize event for when window's dimensions change
+    // Author: Hayden Hildreth
+
     QMainWindow::resizeEvent(event);
     updateTime();   // re-fit whenever the window changes size
 }
