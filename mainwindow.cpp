@@ -40,32 +40,29 @@ void MainWindow::updateTime()
         format += ":ss";
     }
     if (!use24HourFormat) {
-        if(turnLowercaseOn) {
-            format += " ap";
-        }
-        else
-        {
-            format += " AP";
-        }
+        format += turnLowercaseOn ? " ap" : " AP";
     }
+
     QString time = QTime::currentTime().toString(format);
+
+    // Check if use date is on, if it is on, check to see what format it should display in
     if (turnDateOn) {
-        QString date = QLocale().toString(QDate::currentDate(), "dddd, MMMM d");
+        QString dateFormat = shortDateOn ? "ddd, MMM d" : "dddd, MMMM d";
+        QString date = QLocale().toString(QDate::currentDate(), dateFormat);
         int dateSize = QFontInfo(ui->timeLabel->font()).pointSize() / 3;
 
-        ui->timeLabel->setText(QString("%1<br><span style='font-size:%2pt;'>%3</span>")
-                                   .arg(time).arg(dateSize).arg(date));
+        time += QString("<br><span style='font-size:%1pt;'>%2</span>")
+                    .arg(dateSize).arg(date);
     }
-    else {
-        ui->timeLabel->setText(QTime::currentTime().toString(format));
-    }
+
+    ui->timeLabel->setText(time);
 }
 
 void MainWindow::on_actionChange_Font_triggered()
 {
     // Change font
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, ui->timeLabel->font(), this);
+    QFont font = QFontDialog::getFont(&ok, ui->timeLabel->font(), this, QString(), QFontDialog::ScalableFonts);
     if (ok) {
         ui->timeLabel->setFont(font);
         // Save user font settings
@@ -144,6 +141,9 @@ void MainWindow::loadSettings()
 
     // Load if user has fullscreen enabled or not
     ui->actionFullscreen->setChecked(settings.value("fullscreenOn", false).toBool());
+
+    // Load user date format setting
+    ui->actionShort_hand_date->setChecked(settings.value("shortDateOn", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -236,3 +236,13 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
         QMainWindow::keyPressEvent(event);
     }
 }
+
+void MainWindow::on_actionShort_hand_date_toggled(bool checked)
+{
+    // Switch date format
+    shortDateOn = checked;
+    updateTime(); // Refresh to new format
+    // Save user's time format setting
+    QSettings("Qlock", "Qlock").setValue("shortDateOn", checked);
+}
+

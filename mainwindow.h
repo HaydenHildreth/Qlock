@@ -40,6 +40,8 @@ private slots:
 
     void on_actionFullscreen_toggled(bool checked);
 
+    void on_actionShort_hand_date_toggled(bool arg1);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -50,6 +52,7 @@ private:
     QFont defaultFont;
     bool turnDateOn = false;
     bool fullscreenOn = false;
+    bool shortDateOn = false;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
