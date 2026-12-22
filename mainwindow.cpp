@@ -22,6 +22,7 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QWindow>
+#include <QActionGroup>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -32,6 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->statusbar->hide();   // Frameless mode only
     ui->timeLabel->installEventFilter(this);
     defaultFont = ui->timeLabel->font();
+    setupDateFormatMenu();
     loadSettings();
     ui->timeLabel->setMinimumSize(autoScale ? QSize(1, 1) : QSize(0, 0));
     QSizePolicy::Policy policy = autoScale ? QSizePolicy::Ignored : QSizePolicy::Preferred;
@@ -57,7 +59,7 @@ void MainWindow::updateTime()
     // Does not allow user to enable/disable options which do not apply to them
     // eg if user is not showing date, this will not allow them to turn on the
     // short-hand date option, same for 24 hour time and upper/lower AM/PM...
-    ui->actionShort_hand_date->setEnabled(turnDateOn);
+    dateFormatMenu->menuAction()->setEnabled(turnDateOn);
     ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
 
     QString format = use24HourFormat ? "HH:mm" : "h:mm";
@@ -72,8 +74,7 @@ void MainWindow::updateTime()
 
     QString date;
     if (turnDateOn) {
-        date = QLocale().toString(QDate::currentDate(),
-                                  shortDateOn ? "ddd, MMM d" : "dddd, MMMM d");
+        date = QLocale().toString(QDate::currentDate(), dateFormats[dateFormatIndex]);
     }
     if (autoScale) {
         fitText(QTime(10, 0, 0).toString(format), date);
@@ -204,9 +205,6 @@ void MainWindow::loadSettings()
     // Load if user has fullscreen enabled or not
     ui->actionFullscreen->setChecked(settings.value("fullscreenOn", false).toBool());
 
-    // Load user date format setting
-    ui->actionShort_hand_date->setChecked(settings.value("shortDateOn", false).toBool());
-
     // Load user autoscale settings
     autoScale = settings.value("autoScale", false).toBool();
     ui->actionAutoscale_text->setChecked(autoScale);
@@ -219,6 +217,10 @@ void MainWindow::loadSettings()
 
     // Load user's frameless mode settings
     ui->actionFrameless_mode->setChecked(settings.value("framelessMode", false).toBool());
+
+    //
+    dateFormatIndex = qBound(0, settings.value("dateFormatIndex", 0).toInt(), int(dateFormats.size()) - 1);
+    dateFormatGroup->actions().at(dateFormatIndex)->setChecked(true);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -239,8 +241,9 @@ void MainWindow::on_actionAbout_triggered()
     // Purpose: Displays a message about software for user, using QMessageBox
     // Author: Hayden Hildreth
 
+    // Version no box
     QMessageBox::about(this, tr("About Qlock"),
-                        tr("<h3>Qlock v0.0.2</h3>"
+                        tr("<h3>Qlock v0.0.3</h3>"
                         "<p>Customizable clock for any OS built with QT.</p>"));
 }
 
@@ -297,12 +300,14 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionTurn_on_date->setChecked(false);
     ui->actionLowercase_AM_PM->setChecked(false);
     ui->actionFullscreen->setChecked(false);
-    ui->actionShort_hand_date->setChecked(false);
     ui->actionAutoscale_text->setChecked(false);
     ui->actionAlways_on_top->setChecked(false);
     setWindowOpacity(1.0);
     ui->actionFrameless_mode->setChecked(false);
     // setLanguage(QLocale::system().name());
+    dateFormatIndex = 0;
+    dateFormatGroup->actions().at(0)->setChecked(true);
+    updateTime();
 
     QSettings("Qlock", "Qlock").clear();
 }
@@ -355,20 +360,6 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
     } else {
         QMainWindow::keyPressEvent(event);
     }
-}
-
-void MainWindow::on_actionShort_hand_date_toggled(bool checked)
-{
-    // Function: on_actionShort_hand_date_toggled()
-    // Parameters: checked (boolean)
-    // Purpose: Controls the date format via user's selection
-    // Author: Hayden Hildreth
-
-    // Switch date format
-    shortDateOn = checked;
-    updateTime(); // Refresh to new format
-    // Save user's time format setting
-    QSettings("Qlock", "Qlock").setValue("shortDateOn", checked);
 }
 
 void MainWindow::on_actionAutoscale_text_toggled(bool checked)
@@ -550,4 +541,33 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
     menu.addMenu(ui->menuSettings);
     menu.addMenu(ui->menuHelp);
     menu.exec(event->globalPos());
+}
+
+void MainWindow::setupDateFormatMenu()
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    // Creates submenu for "Date format" section under "Settings" section
+    dateFormatMenu = new QMenu(tr("Date format"), this);
+    dateFormatGroup = new QActionGroup(this);   // only one can be checked at a time
+
+    for (int i = 0; i < dateFormats.size(); ++i) {
+        // Each item shows today's date in that format as a preview
+        QAction *action = dateFormatMenu->addAction(
+            QLocale().toString(QDate::currentDate(), dateFormats[i]));
+        action->setCheckable(true);
+        action->setData(i);
+        dateFormatGroup->addAction(action);
+    }
+
+    connect(dateFormatGroup, &QActionGroup::triggered, this, [this](QAction *action) {
+        dateFormatIndex = action->data().toInt();
+        QSettings("Qlock", "Qlock").setValue("dateFormatIndex", dateFormatIndex);
+        updateTime();
+    });
+
+    ui->menuSettings->insertMenu(ui->actionFullscreen, dateFormatMenu);
 }

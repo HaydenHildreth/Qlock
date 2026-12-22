@@ -4,6 +4,8 @@
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
+class QActionGroup;
+class QMenu;
 namespace Ui {
 class MainWindow;
 }
@@ -40,8 +42,6 @@ private slots:
 
     void on_actionFullscreen_toggled(bool checked);
 
-    void on_actionShort_hand_date_toggled(bool checked);
-
     void on_actionAutoscale_text_toggled(bool checked);
 
     void on_actionAlways_on_top_toggled(bool checked);
@@ -59,9 +59,13 @@ private:
     bool turnLowercaseOn = false;
     QFont defaultFont;
     bool turnDateOn = false;
-    bool shortDateOn = false;
     bool autoScale = false;
     void fitText(const QString &sample, const QString &date);
+    int dateFormatIndex = 0;
+    const QStringList dateFormats = {"dddd, MMMM d", "ddd, MMM d", "M/d/yyyy", "yyyy-MM-dd"};
+    QActionGroup *dateFormatGroup = nullptr;
+    QMenu *dateFormatMenu = nullptr;
+    void setupDateFormatMenu();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
