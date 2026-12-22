@@ -419,7 +419,11 @@ void MainWindow::on_actionAlways_on_top_toggled(bool checked)
     // Author: Hayden Hildreth
 
     setWindowFlag(Qt::WindowStaysOnTopHint, checked);
-    show();
+    if (isFullScreen()) {
+        showFullScreen();
+    } else {
+        show();
+    }
 
     // Switch boolean for users selection
     alwaysOnTop = checked;
