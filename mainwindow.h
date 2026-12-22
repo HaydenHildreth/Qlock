@@ -44,6 +44,8 @@ private slots:
 
     void on_actionAutoscale_text_toggled(bool checked);
 
+    void on_actionAlways_on_top_toggled(bool arg1);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -57,6 +59,7 @@ private:
     bool shortDateOn = false;
     bool autoScale = false;
     void fitText(const QString &sample, const QString &date);
+    bool alwaysOnTop = false;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

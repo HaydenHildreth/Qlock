@@ -198,6 +198,9 @@ void MainWindow::loadSettings()
     // Load user autoscale settings
     autoScale = settings.value("autoScale", false).toBool();
     ui->actionAutoscale_text->setChecked(autoScale);
+
+    // Load users always on top setting
+    ui->actionAlways_on_top->setChecked(settings.value("alwaysOnTop", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -278,6 +281,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionFullscreen->setChecked(false);
     ui->actionShort_hand_date->setChecked(false);
     ui->actionAutoscale_text->setChecked(false);
+    ui->actionAlways_on_top->setChecked(false);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
@@ -397,7 +401,7 @@ void MainWindow::fitText(const QString &sample, const QString &date)
 bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 {
     // Function: eventFilter()
-    // Parameters:
+    // Parameters: *obj (pointer to QObject object), *event (pointer to QEvent object)
     // Purpose:
     // Author: Hayden Hildreth
 
@@ -405,4 +409,21 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
         updateTime();
     }
     return QMainWindow::eventFilter(obj, event);
+}
+
+void MainWindow::on_actionAlways_on_top_toggled(bool checked)
+{
+    // Function: on_actionAlways_on_top_toggled()
+    // Parameters: checked (boolean)
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    setWindowFlag(Qt::WindowStaysOnTopHint, checked);
+    show();
+
+    // Switch boolean for users selection
+    alwaysOnTop = checked;
+    updateTime(); // Refresh screen
+    // Save user's setting
+    QSettings("Qlock", "Qlock").setValue("alwaysOnTop", checked);
 }

@@ -101,6 +101,7 @@
     <addaction name="actionShort_hand_date"/>
     <addaction name="actionFullscreen"/>
     <addaction name="actionAutoscale_text"/>
+    <addaction name="actionAlways_on_top"/>
     <addaction name="separator"/>
     <addaction name="actionReset_settings"/>
    </widget>
@@ -202,6 +203,14 @@
    </property>
    <property name="text">
     <string>Autoscale text</string>
+   </property>
+  </action>
+  <action name="actionAlways_on_top">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Always on top</string>
    </property>
   </action>
   <action name="actionReset_settings">
