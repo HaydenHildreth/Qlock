@@ -38,7 +38,7 @@ void MainWindow::updateTime()
     ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
 
     QString format = use24HourFormat ? "HH:mm" : "h:mm";
-    if (!turnOffSeconds) {
+    if (showSeconds) {
         format += ":ss";
     }
     if (!use24HourFormat) {
@@ -133,7 +133,7 @@ void MainWindow::loadSettings()
     ui->actionChange_Time_Format->setChecked(settings.value("use24HourFormat", false).toBool());
 
     // Load if user wants seconds or not
-    ui->actionTurn_off_seconds->setChecked(settings.value("turnOffSeconds", false).toBool());
+    ui->actionTurn_off_seconds->setChecked(settings.value("showSeconds", true).toBool());
 
     // Load if user wants uppercase or lowercase AM/PM
     ui->actionLowercase_AM_PM->setChecked(settings.value("turnLowercaseOn", false).toBool());
@@ -164,10 +164,10 @@ void MainWindow::on_actionAbout_triggered()
 void MainWindow::on_actionTurn_off_seconds_toggled(bool checked)
 {
     // Switch seconds format
-    turnOffSeconds = checked;
+    showSeconds = checked;
     updateTime(); // Refresh to new format
     // Save user's time format setting
-    QSettings("Qlock", "Qlock").setValue("turnOffSeconds", checked);
+    QSettings("Qlock", "Qlock").setValue("showSeconds", checked);
 }
 
 
@@ -195,7 +195,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->timeLabel->setStyleSheet("");
     ui->centralwidget->setStyleSheet("");
     ui->actionChange_Time_Format->setChecked(false);
-    ui->actionTurn_off_seconds->setChecked(false);
+    ui->actionTurn_off_seconds->setChecked(true); // This logic is backwards from the rest now after flipping from Turn off seconds to Show seconds
     ui->actionTurn_on_date->setChecked(false);
     ui->actionLowercase_AM_PM->setChecked(false);
     ui->actionFullscreen->setChecked(false);

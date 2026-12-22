@@ -47,7 +47,7 @@ private:
     void updateTime();
     bool use24HourFormat = false;
     void loadSettings();
-    bool turnOffSeconds = false;
+    bool showSeconds = true;
     bool turnLowercaseOn = false;
     QFont defaultFont;
     bool turnDateOn = false;
