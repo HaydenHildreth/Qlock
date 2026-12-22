@@ -13,6 +13,11 @@
 #include <QFontMetricsF>
 #include <QResizeEvent>
 #include <QEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QSlider>
+#include <QVBoxLayout>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -201,6 +206,9 @@ void MainWindow::loadSettings()
 
     // Load users always on top setting
     ui->actionAlways_on_top->setChecked(settings.value("alwaysOnTop", false).toBool());
+
+    // Load user's opacity settings
+    setWindowOpacity(settings.value("opacity", 100).toInt() / 100.0);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -282,6 +290,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionShort_hand_date->setChecked(false);
     ui->actionAutoscale_text->setChecked(false);
     ui->actionAlways_on_top->setChecked(false);
+    setWindowOpacity(1.0);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
@@ -430,4 +439,44 @@ void MainWindow::on_actionAlways_on_top_toggled(bool checked)
     updateTime(); // Refresh screen
     // Save user's setting
     QSettings("Qlock", "Qlock").setValue("alwaysOnTop", checked);
+}
+void MainWindow::on_actionSet_window_opacity_triggered()
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    // Old opacity value in case of cancel, etc...
+    int oldValue = qRound(windowOpacity() * 100);
+
+    // Dialog window
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Window Opacity"));
+    QVBoxLayout *layout = new QVBoxLayout(&dialog);
+
+    QLabel *label = new QLabel(tr("Opacity: %1%").arg(oldValue), &dialog);
+    QSlider *slider = new QSlider(Qt::Horizontal, &dialog);
+    slider->setRange(20, 100);   // Range it from 20% min to 100% max
+    slider->setValue(oldValue);
+    QDialogButtonBox *buttons = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+
+    layout->addWidget(label);
+    layout->addWidget(slider);
+    layout->addWidget(buttons);
+
+    // Update opacity live while changing slider
+    connect(slider, &QSlider::valueChanged, &dialog, [this, label](int value) {
+        label->setText(tr("Opacity: %1%").arg(value));
+        setWindowOpacity(value / 100.0);
+    });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    if (dialog.exec() == QDialog::Accepted) {
+        QSettings("Qlock", "Qlock").setValue("opacity", slider->value());
+    } else {
+        setWindowOpacity(oldValue / 100.0);   // Cancel will set back to oldValue
+    }
 }

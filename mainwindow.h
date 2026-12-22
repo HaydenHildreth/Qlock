@@ -46,6 +46,8 @@ private slots:
 
     void on_actionAlways_on_top_toggled(bool arg1);
 
+    void on_actionSet_window_opacity_triggered();
+
 private:
     Ui::MainWindow *ui;
     void updateTime();

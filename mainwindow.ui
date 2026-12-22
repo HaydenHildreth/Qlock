@@ -102,6 +102,7 @@
     <addaction name="actionFullscreen"/>
     <addaction name="actionAutoscale_text"/>
     <addaction name="actionAlways_on_top"/>
+    <addaction name="actionSet_window_opacity"/>
     <addaction name="separator"/>
     <addaction name="actionReset_settings"/>
    </widget>
@@ -211,6 +212,11 @@
    </property>
    <property name="text">
     <string>Always on top</string>
+   </property>
+  </action>
+  <action name="actionSet_window_opacity">
+   <property name="text">
+    <string>Set window opacity</string>
    </property>
   </action>
   <action name="actionReset_settings">
