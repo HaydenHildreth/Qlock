@@ -17,6 +17,12 @@
    <layout class="QGridLayout" name="gridLayout">
     <item row="0" column="0">
      <widget class="QLabel" name="timeLabel">
+      <property name="minimumSize">
+       <size>
+        <width>200</width>
+        <height>100</height>
+       </size>
+      </property>
       <property name="palette">
        <palette>
         <active>
@@ -94,6 +100,7 @@
     <addaction name="actionTurn_on_date"/>
     <addaction name="actionShort_hand_date"/>
     <addaction name="actionFullscreen"/>
+    <addaction name="actionAutoscale_text"/>
     <addaction name="separator"/>
     <addaction name="actionReset_settings"/>
    </widget>
@@ -187,6 +194,14 @@
    </property>
    <property name="shortcut">
     <string>F11</string>
+   </property>
+  </action>
+  <action name="actionAutoscale_text">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Autoscale text</string>
    </property>
   </action>
   <action name="actionReset_settings">

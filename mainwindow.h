@@ -42,6 +42,8 @@ private slots:
 
     void on_actionShort_hand_date_toggled(bool checked);
 
+    void on_actionAutoscale_text_toggled(bool checked);
+
 private:
     Ui::MainWindow *ui;
     void updateTime();
@@ -53,8 +55,11 @@ private:
     bool turnDateOn = false;
     bool fullscreenOn = false;
     bool shortDateOn = false;
+    bool autoScale = false;
+    void fitText(const QString &sample, const QString &date);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 };
 #endif // MAINWINDOW_H

@@ -10,12 +10,16 @@
 #include <QFontInfo>
 #include <QLocale>
 #include <QKeyEvent>
+#include <QFontMetricsF>
+#include <QResizeEvent>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    ui->timeLabel->setMinimumSize(1, 1);
+    ui->timeLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     defaultFont = ui->timeLabel->font();
     loadSettings();
     QTimer *timer = new QTimer(this);
@@ -34,8 +38,10 @@ void MainWindow::updateTime()
     // Does not allow user to enable/disable options which do not apply to them
     // eg if user is not showing date, this will not allow them to turn on the
     // short-hand date option, same for 24 hour time and upper/lower AM/PM...
+    // finally, disable Change Font option if user has Autoscaling turned on.
     ui->actionShort_hand_date->setEnabled(turnDateOn);
     ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
+    ui->actionChange_Font->setEnabled(!autoScale);
 
     QString format = use24HourFormat ? "HH:mm" : "h:mm";
     if (showSeconds) {
@@ -47,12 +53,16 @@ void MainWindow::updateTime()
 
     QString time = QTime::currentTime().toString(format);
 
-    // Check if use date is on, if it is on, check to see what format it should display in
+    QString date;
     if (turnDateOn) {
-        QString dateFormat = shortDateOn ? "ddd, MMM d" : "dddd, MMMM d";
-        QString date = QLocale().toString(QDate::currentDate(), dateFormat);
+        date = QLocale().toString(QDate::currentDate(),
+                                  shortDateOn ? "ddd, MMM d" : "dddd, MMMM d");
+    }
+    if (autoScale) {
+        fitText(QTime(10, 0, 0).toString(format), date);
+    }
+    if (turnDateOn) {
         int dateSize = QFontInfo(ui->timeLabel->font()).pointSize() / 3;
-
         time += QString("<br><span style='font-size:%1pt;'>%2</span>")
                     .arg(dateSize).arg(date);
     }
@@ -64,11 +74,18 @@ void MainWindow::on_actionChange_Font_triggered()
 {
     // Change font
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, ui->timeLabel->font(), this, QString(), QFontDialog::ScalableFonts);
+    QFont oldFont = ui->timeLabel->font();
+    QFont font = QFontDialog::getFont(&ok, oldFont, this, QString(), QFontDialog::ScalableFonts);
     if (ok) {
         ui->timeLabel->setFont(font);
-        // Save user font settings
+        // Save settings
         QSettings("Qlock", "Qlock").setValue("font", font.toString());
+
+        if (font.pointSize() != oldFont.pointSize()) {
+            ui->actionAutoscale_text->setChecked(false);
+        } else {
+            updateTime();
+        }
     }
 }
 
@@ -146,6 +163,10 @@ void MainWindow::loadSettings()
 
     // Load user date format setting
     ui->actionShort_hand_date->setChecked(settings.value("shortDateOn", false).toBool());
+
+    // Load user autoscale settings
+    autoScale = settings.value("autoScale", false).toBool();
+    ui->actionAutoscale_text->setChecked(autoScale);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -200,6 +221,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionLowercase_AM_PM->setChecked(false);
     ui->actionFullscreen->setChecked(false);
     ui->actionShort_hand_date->setChecked(false);
+    ui->actionAutoscale_text->setChecked(false);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
@@ -247,4 +269,47 @@ void MainWindow::on_actionShort_hand_date_toggled(bool checked)
     updateTime(); // Refresh to new format
     // Save user's time format setting
     QSettings("Qlock", "Qlock").setValue("shortDateOn", checked);
+}
+
+void MainWindow::on_actionAutoscale_text_toggled(bool checked)
+{
+    // Turn on autoscaling text feature
+    autoScale = checked;
+
+    // Auto: label may shrink/grow freely
+    // Manual: window can't shrink past text
+    QSizePolicy::Policy policy = checked ? QSizePolicy::Ignored : QSizePolicy::Preferred;
+    ui->timeLabel->setSizePolicy(policy, policy);
+
+    updateTime();
+
+    QSettings settings("Qlock", "Qlock");
+    settings.setValue("autoScale", checked);
+    settings.setValue("font", ui->timeLabel->font().toString());   // keep the size where scaling left it
+}
+
+void MainWindow::fitText(const QString &sample, const QString &date)
+{
+    QFont font = ui->timeLabel->font();
+    font.setPointSizeF(100);                 // measure at a known size
+    QFontMetricsF fm(font);
+
+    qreal width = fm.horizontalAdvance(sample);
+    qreal height = fm.height();
+    if (!date.isEmpty()) {
+        width = qMax(width, fm.horizontalAdvance(date) / 3);   // date is drawn at 1/3 size
+        height *= 1.4;                                         // room for the second line
+    }
+
+    QRectF area = ui->timeLabel->contentsRect();
+    qreal scale = qMin(area.width() / width, area.height() / height);
+
+    font.setPointSizeF(qMax(8.0, 100 * scale * 0.9));          // 0.9 = small margin
+    ui->timeLabel->setFont(font);
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    updateTime();   // re-fit whenever the window changes size
 }
