@@ -40,7 +40,7 @@ private slots:
 
     void on_actionFullscreen_toggled(bool checked);
 
-    void on_actionShort_hand_date_toggled(bool arg1);
+    void on_actionShort_hand_date_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;
