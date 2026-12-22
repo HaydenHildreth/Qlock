@@ -44,9 +44,11 @@ private slots:
 
     void on_actionAutoscale_text_toggled(bool checked);
 
-    void on_actionAlways_on_top_toggled(bool arg1);
+    void on_actionAlways_on_top_toggled(bool checked);
 
     void on_actionSet_window_opacity_triggered();
+
+    void on_actionFrameless_mode_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;
@@ -57,14 +59,14 @@ private:
     bool turnLowercaseOn = false;
     QFont defaultFont;
     bool turnDateOn = false;
-    bool fullscreenOn = false;
     bool shortDateOn = false;
     bool autoScale = false;
     void fitText(const QString &sample, const QString &date);
-    bool alwaysOnTop = false;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
 };
 #endif // MAINWINDOW_H

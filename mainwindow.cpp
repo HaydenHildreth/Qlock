@@ -18,17 +18,24 @@
 #include <QLabel>
 #include <QSlider>
 #include <QVBoxLayout>
+#include <QContextMenuEvent>
+#include <QMenu>
+#include <QMouseEvent>
+#include <QWindow>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    addAction(ui->actionFullscreen);
+    ui->statusbar->hide();   // Frameless mode only
     ui->timeLabel->installEventFilter(this);
-    ui->timeLabel->setMinimumSize(1, 1);
-    ui->timeLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     defaultFont = ui->timeLabel->font();
     loadSettings();
+    ui->timeLabel->setMinimumSize(autoScale ? QSize(1, 1) : QSize(0, 0));
+    QSizePolicy::Policy policy = autoScale ? QSizePolicy::Ignored : QSizePolicy::Preferred;
+    ui->timeLabel->setSizePolicy(policy, policy);
     QTimer *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &MainWindow::updateTime);
     timer->start(1000); // 1 second
@@ -50,7 +57,6 @@ void MainWindow::updateTime()
     // Does not allow user to enable/disable options which do not apply to them
     // eg if user is not showing date, this will not allow them to turn on the
     // short-hand date option, same for 24 hour time and upper/lower AM/PM...
-    // finally, disable Change Font option if user has Autoscaling turned on.
     ui->actionShort_hand_date->setEnabled(turnDateOn);
     ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
 
@@ -176,7 +182,7 @@ void MainWindow::loadSettings()
         ui->timeLabel->setStyleSheet("color: " + settings.value("textColor").toString() + ";");
     }
 
-
+    // Load bg color settings
     if (settings.contains("bgColor")) {
         ui->centralwidget->setStyleSheet("#centralwidget { background-color: "
                                          + settings.value("bgColor").toString() + "; }");
@@ -186,6 +192,7 @@ void MainWindow::loadSettings()
     ui->actionChange_Time_Format->setChecked(settings.value("use24HourFormat", false).toBool());
 
     // Load if user wants seconds or not
+    showSeconds = settings.value("showSeconds", true).toBool();
     ui->actionTurn_off_seconds->setChecked(settings.value("showSeconds", true).toBool());
 
     // Load if user wants uppercase or lowercase AM/PM
@@ -209,6 +216,9 @@ void MainWindow::loadSettings()
 
     // Load user's opacity settings
     setWindowOpacity(settings.value("opacity", 100).toInt() / 100.0);
+
+    // Load user's frameless mode settings
+    ui->actionFrameless_mode->setChecked(settings.value("framelessMode", false).toBool());
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -291,6 +301,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionAutoscale_text->setChecked(false);
     ui->actionAlways_on_top->setChecked(false);
     setWindowOpacity(1.0);
+    ui->actionFrameless_mode->setChecked(false);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
@@ -374,6 +385,7 @@ void MainWindow::on_actionAutoscale_text_toggled(bool checked)
     // Manual: window can't shrink past text
     QSizePolicy::Policy policy = checked ? QSizePolicy::Ignored : QSizePolicy::Preferred;
     ui->timeLabel->setSizePolicy(policy, policy);
+    ui->timeLabel->setMinimumSize(checked ? QSize(1, 1) : QSize(0, 0));
 
     updateTime();
 
@@ -427,19 +439,22 @@ void MainWindow::on_actionAlways_on_top_toggled(bool checked)
     // Purpose:
     // Author: Hayden Hildreth
 
+    bool wasVisible = isVisible();
+
     setWindowFlag(Qt::WindowStaysOnTopHint, checked);
-    if (isFullScreen()) {
-        showFullScreen();
-    } else {
-        show();
+
+    if (wasVisible) {
+        if (isFullScreen()) {
+            showFullScreen();
+        } else {
+            show();
+        }
     }
 
-    // Switch boolean for users selection
-    alwaysOnTop = checked;
-    updateTime(); // Refresh screen
     // Save user's setting
     QSettings("Qlock", "Qlock").setValue("alwaysOnTop", checked);
 }
+
 void MainWindow::on_actionSet_window_opacity_triggered()
 {
     // Function:
@@ -479,4 +494,60 @@ void MainWindow::on_actionSet_window_opacity_triggered()
     } else {
         setWindowOpacity(oldValue / 100.0);   // Cancel will set back to oldValue
     }
+}
+
+void MainWindow::on_actionFrameless_mode_toggled(bool checked)
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    // Turn on Frameless mode
+    bool wasVisible = isVisible();
+
+    setWindowFlag(Qt::FramelessWindowHint, checked);
+    ui->menubar->setVisible(!checked);
+    ui->statusbar->setVisible(checked);
+
+    if (wasVisible) {
+        if (isFullScreen()) {
+            showFullScreen();
+        } else {
+            show();
+        }
+    }
+
+    QSettings("Qlock", "Qlock").setValue("framelessMode", checked);
+}
+
+void MainWindow::mousePressEvent(QMouseEvent *event)
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    // Lets user drag the window around by clicking anywhere in it and moving cursor
+    if (event->button() == Qt::LeftButton
+        && windowFlags().testFlag(Qt::FramelessWindowHint)
+        && !isFullScreen()) {
+        windowHandle()->startSystemMove();
+    }
+    QMainWindow::mousePressEvent(event);
+}
+
+void MainWindow::contextMenuEvent(QContextMenuEvent *event)
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    // Adds right click menu for frameless mode so user can swap settings without toolbar/titlebar
+    QMenu menu(this);
+    menu.addMenu(ui->menuFile);
+    menu.addMenu(ui->menuSettings);
+    menu.addMenu(ui->menuHelp);
+    menu.exec(event->globalPos());
 }

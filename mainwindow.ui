@@ -103,6 +103,7 @@
     <addaction name="actionAutoscale_text"/>
     <addaction name="actionAlways_on_top"/>
     <addaction name="actionSet_window_opacity"/>
+    <addaction name="actionFrameless_mode"/>
     <addaction name="separator"/>
     <addaction name="actionReset_settings"/>
    </widget>
@@ -217,6 +218,14 @@
   <action name="actionSet_window_opacity">
    <property name="text">
     <string>Set window opacity</string>
+   </property>
+  </action>
+  <action name="actionFrameless_mode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Frameless mode</string>
    </property>
   </action>
   <action name="actionReset_settings">
