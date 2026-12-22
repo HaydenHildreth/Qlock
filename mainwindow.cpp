@@ -12,12 +12,14 @@
 #include <QKeyEvent>
 #include <QFontMetricsF>
 #include <QResizeEvent>
+#include <QEvent>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    ui->timeLabel->installEventFilter(this);
     ui->timeLabel->setMinimumSize(1, 1);
     ui->timeLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     defaultFont = ui->timeLabel->font();
@@ -365,7 +367,7 @@ void MainWindow::on_actionAutoscale_text_toggled(bool checked)
 
     QSettings settings("Qlock", "Qlock");
     settings.setValue("autoScale", checked);
-    settings.setValue("font", ui->timeLabel->font().toString());   // keep the size where scaling left it
+    settings.setValue("font", ui->timeLabel->font().toString());
 }
 
 void MainWindow::fitText(const QString &sample, const QString &date)
@@ -376,30 +378,32 @@ void MainWindow::fitText(const QString &sample, const QString &date)
     // Author: Hayden Hildreth
 
     QFont font = ui->timeLabel->font();
-    font.setPointSizeF(100);                 // measure at a known size
+    font.setPointSizeF(100);
     QFontMetricsF fm(font);
 
     qreal width = fm.horizontalAdvance(sample);
     qreal height = fm.height();
     if (!date.isEmpty()) {
-        width = qMax(width, fm.horizontalAdvance(date) / 3);   // date is drawn at 1/3 size
-        height *= 1.4;                                         // room for the second line
+        width = qMax(width, fm.horizontalAdvance(date) / 3);
+        height *= 1.4;
     }
 
     QRectF area = ui->timeLabel->contentsRect();
     qreal scale = qMin(area.width() / width, area.height() / height);
 
-    font.setPointSizeF(qMax(8.0, 100 * scale * 0.9));          // 0.9 = small margin
+    font.setPointSizeF(qMax(8.0, 100 * scale * 0.9));
     ui->timeLabel->setFont(font);
 }
 
-void MainWindow::resizeEvent(QResizeEvent *event)
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 {
-    // Function: resizeEvent()
-    // Parameters: *event (Pointer to QResizeEvent object)
-    // Purpose: Resize event for when window's dimensions change
+    // Function: eventFilter()
+    // Parameters:
+    // Purpose:
     // Author: Hayden Hildreth
 
-    QMainWindow::resizeEvent(event);
-    updateTime();   // re-fit whenever the window changes size
+    if (obj == ui->timeLabel && event->type() == QEvent::Resize && autoScale) {
+        updateTime();
+    }
+    return QMainWindow::eventFilter(obj, event);
 }
