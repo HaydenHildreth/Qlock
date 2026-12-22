@@ -31,9 +31,11 @@ MainWindow::~MainWindow()
 
 void MainWindow::updateTime()
 {
-    // 12 hour = h:mm:ss
-    // 24 hour = HH:mm:ss
-    // ui->timeLabel->setText(QTime::currentTime().toString("h:mm:ss AP"));
+    // Does not allow user to enable/disable options which do not apply to them
+    // eg if user is not showing date, this will not allow them to turn on the
+    // short-hand date option, same for 24 hour time and upper/lower AM/PM...
+    ui->actionShort_hand_date->setEnabled(turnDateOn);
+    ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
 
     QString format = use24HourFormat ? "HH:mm" : "h:mm";
     if (!turnOffSeconds) {
@@ -246,4 +248,3 @@ void MainWindow::on_actionShort_hand_date_toggled(bool checked)
     // Save user's time format setting
     QSettings("Qlock", "Qlock").setValue("shortDateOn", checked);
 }
-
