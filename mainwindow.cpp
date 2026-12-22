@@ -48,7 +48,6 @@ void MainWindow::updateTime()
     // finally, disable Change Font option if user has Autoscaling turned on.
     ui->actionShort_hand_date->setEnabled(turnDateOn);
     ui->actionLowercase_AM_PM->setEnabled(!use24HourFormat);
-    ui->actionChange_Font->setEnabled(!autoScale);
 
     QString format = use24HourFormat ? "HH:mm" : "h:mm";
     if (showSeconds) {
@@ -90,10 +89,10 @@ void MainWindow::on_actionChange_Font_triggered()
     QFont font = QFontDialog::getFont(&ok, oldFont, this, QString(), QFontDialog::ScalableFonts);
     if (ok) {
         ui->timeLabel->setFont(font);
-        // Save settings
         QSettings("Qlock", "Qlock").setValue("font", font.toString());
 
-        if (font.pointSize() != oldFont.pointSize()) {
+        // If they picked a different size, switch autoscale off and respect it
+        if (autoScale && qAbs(font.pointSizeF() - oldFont.pointSizeF()) > 1.0) {
             ui->actionAutoscale_text->setChecked(false);
         } else {
             updateTime();
