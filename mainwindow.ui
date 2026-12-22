@@ -80,31 +80,31 @@
     </property>
     <addaction name="actionExit"/>
    </widget>
+   <widget class="QMenu" name="menuSettings">
+    <property name="title">
+     <string>Settings</string>
+    </property>
+    <addaction name="actionChange_Font"/>
+    <addaction name="actionChange_Text_Color"/>
+    <addaction name="actionChange_Background_Color"/>
+    <addaction name="actionChange_Language"/>
+    <addaction name="actionChange_Time_Format"/>
+    <addaction name="actionTurn_off_seconds"/>
+    <addaction name="actionLowercase_AM_PM"/>
+    <addaction name="actionTurn_on_date"/>
+    <addaction name="actionShort_hand_date"/>
+    <addaction name="actionFullscreen"/>
+    <addaction name="separator"/>
+    <addaction name="actionReset_settings"/>
+   </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
      <string>Help</string>
     </property>
-    <widget class="QMenu" name="menuSettings">
-     <property name="title">
-      <string>Settings</string>
-     </property>
-     <addaction name="actionChange_Font"/>
-     <addaction name="actionChange_Text_Color"/>
-     <addaction name="actionChange_Background_Color"/>
-     <addaction name="actionChange_Language"/>
-     <addaction name="actionChange_Time_Format"/>
-     <addaction name="actionTurn_off_seconds"/>
-     <addaction name="actionLowercase_AM_PM"/>
-     <addaction name="actionTurn_on_date"/>
-     <addaction name="actionShort_hand_date"/>
-     <addaction name="actionFullscreen"/>
-     <addaction name="separator"/>
-     <addaction name="actionReset_settings"/>
-    </widget>
     <addaction name="actionAbout"/>
-    <addaction name="menuSettings"/>
    </widget>
    <addaction name="menuFile"/>
+   <addaction name="menuSettings"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
