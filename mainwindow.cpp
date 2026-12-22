@@ -197,6 +197,7 @@ void MainWindow::on_actionReset_settings_triggered()
     ui->actionTurn_on_date->setChecked(false);
     ui->actionLowercase_AM_PM->setChecked(false);
     ui->actionFullscreen->setChecked(false);
+    ui->actionShort_hand_date->setChecked(false);
     // setLanguage(QLocale::system().name());
 
     QSettings("Qlock", "Qlock").clear();
