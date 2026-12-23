@@ -643,7 +643,7 @@ void MainWindow::applyEffect()
         ui->timeLabel->setGraphicsEffect(nullptr);
     }
 
-    // The rest are painted by EffectLabel
+    // Other effects
     EffectLabel::Effect labelEffect = EffectLabel::None;
     switch (effectIndex) {
     case 3: labelEffect = EffectLabel::Outline;  break;
