@@ -66,6 +66,14 @@ private:
     QActionGroup *dateFormatGroup = nullptr;
     QMenu *dateFormatMenu = nullptr;
     void setupDateFormatMenu();
+    int effectIndex = 0;
+    const QStringList effectNames = {"None", "Shadow", "Glow", "Outline", "Neon", "3D", "Emboss", "Gradient"};
+    QColor effectColor = QColor(128, 128, 128);
+    QActionGroup *effectGroup = nullptr;
+    QMenu *effectMenu = nullptr;
+    QAction *effectColorAction = nullptr;
+    void setupEffectMenu();
+    void applyEffect();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

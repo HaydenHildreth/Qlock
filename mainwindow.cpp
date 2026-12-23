@@ -23,6 +23,8 @@
 #include <QMouseEvent>
 #include <QWindow>
 #include <QActionGroup>
+#include <QGraphicsDropShadowEffect>
+#include "effectlabel.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -35,6 +37,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->timeLabel->installEventFilter(this);
     defaultFont = ui->timeLabel->font();
     setupDateFormatMenu();
+    setupEffectMenu();
     loadSettings();
     ui->timeLabel->setMinimumSize(autoScale ? QSize(1, 1) : QSize(0, 0));
     QSizePolicy::Policy policy = autoScale ? QSizePolicy::Ignored : QSizePolicy::Preferred;
@@ -81,13 +84,8 @@ void MainWindow::updateTime()
     if (autoScale) {
         fitText(QTime(10, 0, 0).toString(format), date);
     }
-    if (turnDateOn) {
-        int dateSize = QFontInfo(ui->timeLabel->font()).pointSize() / 3;
-        time += QString("<br><span style='font-size:%1pt;'>%2</span>")
-                    .arg(dateSize).arg(date);
-    }
 
-    ui->timeLabel->setText(time);
+    ui->timeLabel->setClock(time, date);
 }
 
 void MainWindow::on_actionChange_Font_triggered()
@@ -220,9 +218,15 @@ void MainWindow::loadSettings()
     // Load user's frameless mode settings
     ui->actionFrameless_mode->setChecked(settings.value("framelessMode", false).toBool());
 
-    //
+    // Load user's date format selection
     dateFormatIndex = qBound(0, settings.value("dateFormatIndex", 0).toInt(), int(dateFormats.size()) - 1);
     dateFormatGroup->actions().at(dateFormatIndex)->setChecked(true);
+
+    // Load user's text effect selection
+    effectIndex = qBound(0, settings.value("effectIndex", 0).toInt(), int(effectNames.size()) - 1);
+    effectColor = QColor(settings.value("effectColor", "#808080").toString());
+    effectGroup->actions().at(effectIndex)->setChecked(true);
+    applyEffect();
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -309,6 +313,10 @@ void MainWindow::on_actionReset_settings_triggered()
     dateFormatIndex = 0;
     dateFormatGroup->actions().at(0)->setChecked(true);
     updateTime();
+    effectIndex = 0;
+    effectColor = QColor(128, 128, 128);
+    effectGroup->actions().at(0)->setChecked(true);
+    applyEffect();
 
     QSettings("Qlock", "Qlock").clear();
 }
@@ -553,7 +561,7 @@ void MainWindow::setupDateFormatMenu()
 
     // Creates submenu for "Date format" section under "Settings" section
     dateFormatMenu = new QMenu(tr("Date format"), this);
-    dateFormatGroup = new QActionGroup(this);   // only one can be checked at a time
+    dateFormatGroup = new QActionGroup(this);
 
     for (int i = 0; i < dateFormats.size(); ++i) {
         // Each item shows today's date in that format as a preview
@@ -571,4 +579,79 @@ void MainWindow::setupDateFormatMenu()
     });
 
     ui->menuSettings->insertMenu(ui->actionFullscreen, dateFormatMenu);
+}
+
+void MainWindow::setupEffectMenu()
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    effectMenu = new QMenu(tr("Text effect"), this);
+    effectGroup = new QActionGroup(this);   // Limit to one effect at a time
+
+    for (int i = 0; i < effectNames.size(); ++i) {
+        QAction *action = effectMenu->addAction(tr(effectNames[i].toUtf8().constData()));
+        action->setCheckable(true);
+        action->setData(i);
+        effectGroup->addAction(action);
+    }
+
+    connect(effectGroup, &QActionGroup::triggered, this, [this](QAction *action) {
+        effectIndex = action->data().toInt();
+        QSettings("Qlock", "Qlock").setValue("effectIndex", effectIndex);
+        applyEffect();
+    });
+
+    effectMenu->addSeparator();
+    effectColorAction = effectMenu->addAction(tr("Effect color..."));
+    connect(effectColorAction, &QAction::triggered, this, [this]() {
+        QColor color = QColorDialog::getColor(effectColor, this);
+        if (color.isValid()) {
+            effectColor = color;
+            QSettings("Qlock", "Qlock").setValue("effectColor", color.name());
+            applyEffect();
+        }
+    });
+
+    ui->menuSettings->insertMenu(ui->actionFullscreen, effectMenu);
+}
+
+void MainWindow::applyEffect()
+{
+    // Function:
+    // Parameters:
+    // Purpose:
+    // Author: Hayden Hildreth
+
+    effectColorAction->setEnabled(effectIndex != 0);
+
+    // Shadow / Glow
+    if (effectIndex == 1 || effectIndex == 2) {
+        auto *effect = new QGraphicsDropShadowEffect(ui->timeLabel);
+        effect->setColor(effectColor);
+        if (effectIndex == 1) {
+            effect->setOffset(4, 4);
+            effect->setBlurRadius(8);
+        } else {
+            effect->setOffset(0, 0);
+            effect->setBlurRadius(40);
+        }
+        ui->timeLabel->setGraphicsEffect(effect);
+    } else {
+        ui->timeLabel->setGraphicsEffect(nullptr);
+    }
+
+    // The rest are painted by EffectLabel
+    EffectLabel::Effect labelEffect = EffectLabel::None;
+    switch (effectIndex) {
+    case 3: labelEffect = EffectLabel::Outline;  break;
+    case 4: labelEffect = EffectLabel::Neon;     break;
+    case 5: labelEffect = EffectLabel::Extrude;  break;
+    case 6: labelEffect = EffectLabel::Emboss;   break;
+    case 7: labelEffect = EffectLabel::Gradient; break;
+    }
+    ui->timeLabel->setEffect(labelEffect);
+    ui->timeLabel->setEffectColor(effectColor);
 }
