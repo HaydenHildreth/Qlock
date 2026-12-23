@@ -28,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
+    // Constructor
     ui->setupUi(this);
     addAction(ui->actionFullscreen);
     ui->statusbar->hide();   // Frameless mode only
@@ -46,6 +47,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    // Destructor
     delete ui;
 }
 
@@ -238,10 +240,9 @@ void MainWindow::on_actionAbout_triggered()
 {
     // Function: on_actionAbout_triggered()
     // Parameters: None
-    // Purpose: Displays a message about software for user, using QMessageBox
+    // Purpose: Displays a message about software/version no for user, using QMessageBox
     // Author: Hayden Hildreth
 
-    // Version no box
     QMessageBox::about(this, tr("About Qlock"),
                         tr("<h3>Qlock v0.0.3</h3>"
                         "<p>Customizable clock for any OS built with QT.</p>"));
